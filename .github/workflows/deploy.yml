@@ -26,6 +26,8 @@ jobs:
           if [ ! -f _site/index.html ]; then cp index.html _site/; fi
           cp CNAME _site/ 2>/dev/null || true
           rm -rf _site/__MACOSX
+          cp site/robots.txt site/sitemap.xml _site/ 2>/dev/null || true
+          if [ -f site/seo.py ]; then python3 site/seo.py; fi
           find _site -maxdepth 2
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

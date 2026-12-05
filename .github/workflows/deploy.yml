@@ -1,0 +1,35 @@
+name: Mise en ligne SAYMERA
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Preparer le site
+        run: |
+          mkdir -p _site
+          if [ -f saymera-site.zip ]; then unzip -q -o saymera-site.zip -d _site; fi
+          if [ -d _site/saymera-site ]; then cp -r _site/saymera-site/. _site/ && rm -rf _site/saymera-site; fi
+          if [ ! -f _site/index.html ]; then cp index.html _site/; fi
+          cp CNAME _site/ 2>/dev/null || true
+          rm -rf _site/__MACOSX
+          find _site -maxdepth 2
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
